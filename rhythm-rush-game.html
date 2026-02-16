@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhythm Rush! 🎵</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Start Screen */
+        .start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .start-screen h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 4rem;
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .start-screen p {
+            font-size: 1.3rem;
+            color: #a0a0a0;
+            margin-bottom: 40px;
+        }
+        
+        .settings-panel {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .settings-panel h3 {
+            margin-bottom: 20px;
+            color: #feca57;
+        }
+        
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            gap: 20px;
+        }
+        
+        .setting-row label {
+            font-size: 1.1rem;
+        }
+        
+        .setting-row select, .setting-row input {
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        .setting-row input[type="number"] {
+            width: 80px;
+            text-align: center;
+        }
+        
+        .start-btn {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8rem;
+            padding: 20px 60px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255,107,107,0.4);
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255,107,107,0.6);
+        }
+        
+        /* Game Screen */
+        .game-screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .score-display {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+        }
+        
+        .score-display span {
+            color: #feca57;
+        }
+        
+        .round-display {
+            font-size: 1.3rem;
+            color: #48dbfb;
+        }
+        
+        .timer-bar {
+            width: 200px;
+            height: 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #feca57);
+            transition: width 0.1s linear;
+            border-radius: 10px;
+        }
+        
+        /* Audio Player Section */
+        .audio-section {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            border-radius: 30px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .audio-label {
+            color: #dfe6e9;
+            margin-bottom: 25px;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .play-btn {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.5rem;
+            padding: 20px 50px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,184,148,0.4);
+        }
+        
+        .play-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,184,148,0.6);
+        }
+        
+        .play-btn:disabled {
+            background: linear-gradient(45deg, #636e72, #b2bec3);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .play-btn.playing {
+            background: linear-gradient(45deg, #fdcb6e, #f39c12);
+            animation: playingPulse 0.5s ease infinite;
+        }
+        
+        @keyframes playingPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .beat-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .beat-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transition: all 0.1s ease;
+        }
+        
+        .beat-dot.active {
+            background: #feca57;
+            transform: scale(1.3);
+            box-shadow: 0 0 20px rgba(254,202,87,0.6);
+        }
+        
+        .measure-line {
+            width: 3px;
+            height: 70px;
+            background: #1a1a2e;
+            margin: 0 12px;
+            align-self: center;
+        }
+        
+        .time-signature {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Times New Roman', serif;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1a1a2e;
+            margin-right: 15px;
+            line-height: 1;
+        }
+        
+        .time-signature span {
+            display: block;
+        }
+        
+        .answers-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .answer-btn {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 30px;
+            border: 3px solid transparent;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.95);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .answer-btn:hover:not(:disabled) {
+            transform: translateX(10px);
+            border-color: #48dbfb;
+            box-shadow: 0 5px 20px rgba(72,219,251,0.3);
+        }
+        
+        .answer-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .answer-label {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8rem;
+            color: #1a1a2e;
+            min-width: 50px;
+        }
+        
+        .answer-rhythm {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .answer-btn.correct {
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            border-color: #26de81;
+            animation: correctPulse 0.5s ease;
+        }
+        
+        .answer-btn.incorrect {
+            background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+            border-color: #fc5c65;
+            animation: shake 0.5s ease;
+        }
+        
+        .answer-btn.reveal {
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            border-color: #26de81;
+        }
+        
+        /* Results Screen */
+        .results-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .results-screen h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #feca57;
+        }
+        
+        .final-score {
+            font-family: 'Fredoka One', cursive;
+            font-size: 6rem;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+        
+        .score-breakdown {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px 50px;
+            margin-bottom: 40px;
+        }
+        
+        .score-breakdown p {
+            font-size: 1.3rem;
+            margin: 10px 0;
+        }
+        
+        .play-again-btn {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.5rem;
+            padding: 15px 50px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #48dbfb, #0abde3);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .play-again-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(72,219,251,0.4);
+        }
+        
+        /* Feedback overlay */
+        .feedback-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Fredoka One', cursive;
+            font-size: 4rem;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+        }
+        
+        .feedback-overlay.show {
+            animation: feedbackPop 0.8s ease forwards;
+        }
+        
+        .feedback-overlay.correct {
+            color: #26de81;
+        }
+        
+        .feedback-overlay.incorrect {
+            color: #fc5c65;
+        }
+        
+        /* Streak indicator */
+        .streak-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #ff9ff3, #f368e0);
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.3s ease;
+        }
+        
+        .streak-display.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        @keyframes feedbackPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        /* Reference Button */
+        .reference-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        
+        .reference-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+        
+        .reference-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .reference-modal.show {
+            display: flex;
+        }
+        
+        .reference-content {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 900px;
+            max-height: 80vh;
+            overflow-y: auto;
+            color: #1a1a2e;
+        }
+        
+        .reference-content h3 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #1a1a2e;
+        }
+        
+        .reference-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .reference-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 15px;
+        }
+        
+        .reference-item span {
+            font-weight: 700;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        /* Tempo display */
+        .tempo-display {
+            color: #b2bec3;
+            font-size: 1rem;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div class="start-screen" id="startScreen">
+            <h1>🎵 Rhythm Rush! 🎵</h1>
+            <p>Listen to the rhythm, then pick the match!</p>
+            
+            <div class="settings-panel">
+                <h3>⚙️ Game Settings</h3>
+                <div class="setting-row">
+                    <label>Number of Rounds:</label>
+                    <input type="number" id="roundCount" value="10" min="5" max="20">
+                </div>
+                <div class="setting-row">
+                    <label>Beats per Pattern:</label>
+                    <select id="beatCount">
+                        <option value="4">4 beats (1 measure)</option>
+                        <option value="8" selected>8 beats (2 measures)</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label>Tempo (BPM):</label>
+                    <select id="tempoBPM">
+                        <option value="60">60 BPM (Slow)</option>
+                        <option value="80" selected>80 BPM (Medium)</option>
+                        <option value="100">100 BPM (Fast)</option>
+                        <option value="120">120 BPM (Very Fast)</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label>Time to Answer:</label>
+                    <select id="timeLimit">
+                        <option value="0">No Timer</option>
+                        <option value="15">15 seconds</option>
+                        <option value="20" selected>20 seconds</option>
+                        <option value="30">30 seconds</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="start-btn" onclick="startGame()">🎶 Let's Play!</button>
+        </div>
+        
+        <!-- Game Screen -->
+        <div class="game-screen" id="gameScreen">
+            <div class="game-header">
+                <div class="score-display">Score: <span id="score">0</span></div>
+                <div class="round-display">Round <span id="currentRound">1</span> of <span id="totalRounds">10</span></div>
+                <div class="timer-bar" id="timerBar">
+                    <div class="timer-fill" id="timerFill"></div>
+                </div>
+            </div>
+            
+            <div class="audio-section">
+                <p class="audio-label">👂 Listen to the rhythm:</p>
+                <button class="play-btn" id="playBtn" onclick="playRhythm()">
+                    ▶️ Play Rhythm
+                </button>
+                <div class="beat-indicator" id="beatIndicator">
+                    <!-- Beat dots will be inserted here -->
+                </div>
+                <p class="tempo-display" id="tempoDisplay">♩ = 80 BPM</p>
+            </div>
+            
+            <div class="answers-container" id="answersContainer">
+                <!-- Answer options will be inserted here -->
+            </div>
+        </div>
+        
+        <!-- Results Screen -->
+        <div class="results-screen" id="resultsScreen">
+            <h2>🎉 Game Complete! 🎉</h2>
+            <div class="final-score" id="finalScore">0</div>
+            <div class="score-breakdown">
+                <p>✅ Correct: <span id="correctCount">0</span></p>
+                <p>❌ Incorrect: <span id="incorrectCount">0</span></p>
+                <p>🔥 Best Streak: <span id="bestStreak">0</span></p>
+            </div>
+            <button class="play-again-btn" onclick="resetGame()">🔄 Play Again</button>
+        </div>
+    </div>
+    
+    <!-- Feedback Overlay -->
+    <div class="feedback-overlay" id="feedbackOverlay"></div>
+    
+    <!-- Streak Display -->
+    <div class="streak-display" id="streakDisplay">🔥 Streak: <span id="streakCount">0</span></div>
+    
+    <!-- Reference Button -->
+    <button class="reference-btn" id="refBtn" onclick="toggleReference()">📖</button>
+    
+    <!-- Reference Modal -->
+    <div class="reference-modal" id="referenceModal">
+        <button class="close-modal" onclick="toggleReference()">×</button>
+        <div class="reference-content">
+            <h3>📖 Rhythm Reference Guide</h3>
+            <div class="reference-grid" id="referenceGrid">
+                <!-- Reference items will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Audio Context
+        let audioContext = null;
+        
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        }
+        
+        // Play a click sound
+        function playClick(time, isAccent = false) {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            
+            osc.frequency.value = isAccent ? 1000 : 800;
+            osc.type = 'sine';
+            
+            gain.gain.setValueAtTime(isAccent ? 0.5 : 0.3, time);
+            gain.gain.exponentialDecayTo = gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+            
+            osc.start(time);
+            osc.stop(time + 0.1);
+        }
+        
+        // Play a woodblock percussion sound
+        function playTap(time, volume = 0.7) {
+            // Create a realistic woodblock/percussion sound
+            const fundamental = audioContext.createOscillator();
+            const harmonic = audioContext.createOscillator();
+            const click = audioContext.createOscillator();
+            
+            const fundGain = audioContext.createGain();
+            const harmGain = audioContext.createGain();
+            const clickGain = audioContext.createGain();
+            
+            const filter = audioContext.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 800;
+            filter.Q.value = 2;
+            
+            // Routing
+            fundamental.connect(fundGain);
+            harmonic.connect(harmGain);
+            click.connect(clickGain);
+            
+            fundGain.connect(filter);
+            harmGain.connect(filter);
+            clickGain.connect(audioContext.destination);
+            filter.connect(audioContext.destination);
+            
+            // Woodblock fundamental tone
+            fundamental.frequency.value = 880;
+            fundamental.type = 'triangle';
+            
+            // Upper harmonic for brightness
+            harmonic.frequency.value = 1320;
+            harmonic.type = 'sine';
+            
+            // Initial click transient
+            click.frequency.value = 2500;
+            click.type = 'square';
+            
+            // Envelope for fundamental - quick decay like wood
+            fundGain.gain.setValueAtTime(volume * 0.6, time);
+            fundGain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+            
+            // Envelope for harmonic
+            harmGain.gain.setValueAtTime(volume * 0.3, time);
+            harmGain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
+            
+            // Very short click
+            clickGain.gain.setValueAtTime(volume * 0.15, time);
+            clickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.015);
+            
+            // Start and stop
+            fundamental.start(time);
+            fundamental.stop(time + 0.15);
+            harmonic.start(time);
+            harmonic.stop(time + 0.1);
+            click.start(time);
+            click.stop(time + 0.02);
+        }
+        
+        // Play rest sound (subtle click to keep time)
+        function playRestClick(time) {
+            // Very quiet click for rests
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            
+            osc.frequency.value = 300;
+            osc.type = 'sine';
+            
+            gain.gain.setValueAtTime(0.05, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+            
+            osc.start(time);
+            osc.stop(time + 0.05);
+        }
+
+        // Rhythm building blocks with beat values
+        const rhythmUnits = [
+            {
+                id: 'quarter',
+                name: 'Quarter Note',
+                beats: 1,
+                // Timing: [offset in beats from start]
+                sounds: [0],
+                render: () => `<svg viewBox="0 0 40 100" style="width: 35px; height: 85px;">
+                    <ellipse cx="15" cy="85" rx="11" ry="8" fill="#1a1a2e" transform="rotate(-20, 15, 85)"/>
+                    <rect x="23" y="18" width="3" height="69" fill="#1a1a2e"/>
+                </svg>`
+            },
+            {
+                id: 'quarterRest',
+                name: 'Quarter Rest',
+                beats: 1,
+                sounds: [], // No sound for rest
+                isRest: true,
+                render: () => `<svg viewBox="0 0 40 100" style="width: 35px; height: 85px;">
+                    <path d="M25 25 L15 45 L25 55 L15 75 Q20 80 25 75 L20 65 L25 55 L15 45 L25 35 Q20 30 15 35 Z" 
+                          fill="#1a1a2e" stroke="#1a1a2e" stroke-width="1"/>
+                </svg>`
+            },
+            {
+                id: 'half',
+                name: 'Half Note',
+                beats: 2,
+                sounds: [0],
+                render: () => `<svg viewBox="0 0 40 100" style="width: 35px; height: 85px;">
+                    <ellipse cx="15" cy="85" rx="11" ry="8" fill="none" stroke="#1a1a2e" stroke-width="3" transform="rotate(-20, 15, 85)"/>
+                    <rect x="23" y="18" width="3" height="69" fill="#1a1a2e"/>
+                </svg>`
+            },
+            {
+                id: 'halfRest',
+                name: 'Half Rest',
+                beats: 2,
+                sounds: [],
+                isRest: true,
+                render: () => `<svg viewBox="0 0 40 100" style="width: 35px; height: 85px;">
+                    <rect x="8" y="45" width="24" height="8" fill="#1a1a2e"/>
+                    <line x1="5" y1="53" x2="35" y2="53" stroke="#1a1a2e" stroke-width="2"/>
+                </svg>`
+            },
+            {
+                id: 'eighthPair',
+                name: 'Two Eighths',
+                beats: 1,
+                sounds: [0, 0.5],
+                render: () => `<svg viewBox="0 0 70 100" style="width: 55px; height: 85px;">
+                    <ellipse cx="12" cy="85" rx="9" ry="6" fill="#1a1a2e" transform="rotate(-20, 12, 85)"/>
+                    <rect x="18" y="20" width="3" height="67" fill="#1a1a2e"/>
+                    <ellipse cx="50" cy="85" rx="9" ry="6" fill="#1a1a2e" transform="rotate(-20, 50, 85)"/>
+                    <rect x="56" y="20" width="3" height="67" fill="#1a1a2e"/>
+                    <rect x="18" y="20" width="41" height="6" fill="#1a1a2e"/>
+                </svg>`
+            },
+            {
+                id: 'dottedQuarter',
+                name: 'Dotted Quarter',
+                beats: 1.5,
+                sounds: [0],
+                render: () => `<svg viewBox="0 0 50 100" style="width: 40px; height: 85px;">
+                    <ellipse cx="15" cy="85" rx="11" ry="8" fill="#1a1a2e" transform="rotate(-20, 15, 85)"/>
+                    <rect x="23" y="18" width="3" height="69" fill="#1a1a2e"/>
+                    <circle cx="38" cy="85" r="4" fill="#1a1a2e"/>
+                </svg>`
+            },
+            {
+                id: 'singleEighth',
+                name: 'Single Eighth',
+                beats: 0.5,
+                sounds: [0],
+                render: () => `<svg viewBox="0 0 45 100" style="width: 35px; height: 85px;">
+                    <ellipse cx="12" cy="85" rx="9" ry="6" fill="#1a1a2e" transform="rotate(-20, 12, 85)"/>
+                    <rect x="18" y="20" width="3" height="67" fill="#1a1a2e"/>
+                    <path d="M21 20 Q34 30 34 45 Q29 40 21 38" fill="#1a1a2e"/>
+                </svg>`
+            },
+            {
+                id: 'fourSixteenths',
+                name: 'Four Sixteenths',
+                beats: 1,
+                sounds: [0, 0.25, 0.5, 0.75],
+                render: () => `<svg viewBox="0 0 100 100" style="width: 75px; height: 85px;">
+                    <ellipse cx="10" cy="85" rx="7" ry="5" fill="#1a1a2e" transform="rotate(-20, 10, 85)"/>
+                    <ellipse cx="35" cy="85" rx="7" ry="5" fill="#1a1a2e" transform="rotate(-20, 35, 85)"/>
+                    <ellipse cx="60" cy="85" rx="7" ry="5" fill="#1a1a2e" transform="rotate(-20, 60, 85)"/>
+                    <ellipse cx="85" cy="85" rx="7" ry="5" fill="#1a1a2e" transform="rotate(-20, 85, 85)"/>
+                    <rect x="14" y="20" width="2.5" height="67" fill="#1a1a2e"/>
+                    <rect x="39" y="20" width="2.5" height="67" fill="#1a1a2e"/>
+                    <rect x="64" y="20" width="2.5" height="67" fill="#1a1a2e"/>
+                    <rect x="89" y="20" width="2.5" height="67" fill="#1a1a2e"/>
+                    <rect x="14" y="20" width="77" height="5" fill="#1a1a2e"/>
+                    <rect x="14" y="30" width="77" height="5" fill="#1a1a2e"/>
+                </svg>`
+            },
+            {
+                id: 'eighthTwoSixteenths',
+                name: 'Eighth + Two 16ths',
+                beats: 1,
+                sounds: [0, 0.5, 0.75],
+                render: () => `<svg viewBox="0 0 85 100" style="width: 65px; height: 85px;">
+                    <ellipse cx="12" cy="85" rx="9" ry="6" fill="#1a1a2e" transform="rotate(-20, 12, 85)"/>
+                    <rect x="18" y="20" width="3" height="67" fill="#1a1a2e"/>
+                    <ellipse cx="45" cy="85" rx="7" ry="5" fill="#1a1a2e" transform="rotate(-20, 45, 85)"/>
+                    <rect x="49" y="20" width="2.5" height="67" fill="#1a1a2e"/>
+                    <ellipse cx="70" cy="85" rx="7" ry="5" fill="#1a1a2e" transform="rotate(-20, 70, 85)"/>
+                    <rect x="74" y="20" width="2.5" height="67" fill="#1a1a2e"/>
+                    <rect x="18" y="20" width="58" height="5" fill="#1a1a2e"/>
+                    <rect x="49" y="30" width="27" height="5" fill="#1a1a2e"/>
+                </svg>`
+            },
+            {
+                id: 'twoSixteenthsEighth',
+                name: 'Two 16ths + Eighth',
+                beats: 1,
+                sounds: [0, 0.25, 0.5],
+                render: () => `<svg viewBox="0 0 85 100" style="width: 65px; height: 85px;">
+                    <ellipse cx="12" cy="85" rx="7" ry="5" fill="#1a1a2e" transform="rotate(-20, 12, 85)"/>
+                    <rect x="16" y="20" width="2.5" height="67" fill="#1a1a2e"/>
+                    <ellipse cx="37" cy="85" rx="7" ry="5" fill="#1a1a2e" transform="rotate(-20, 37, 85)"/>
+                    <rect x="41" y="20" width="2.5" height="67" fill="#1a1a2e"/>
+                    <ellipse cx="65" cy="85" rx="9" ry="6" fill="#1a1a2e" transform="rotate(-20, 65, 85)"/>
+                    <rect x="71" y="20" width="3" height="67" fill="#1a1a2e"/>
+                    <rect x="16" y="20" width="58" height="5" fill="#1a1a2e"/>
+                    <rect x="16" y="30" width="27" height="5" fill="#1a1a2e"/>
+                </svg>`
+            }
+        ];
+
+        // Units that can follow a dotted quarter (must be 0.5 beats)
+        const halfBeatUnits = ['singleEighth'];
+        
+        // Units that are whole beats - including rests
+        const wholeBeatUnits = ['quarter', 'quarterRest', 'eighthPair', 'fourSixteenths', 'eighthTwoSixteenths', 'twoSixteenthsEighth'];
+        const twoBeatUnits = ['half', 'halfRest'];
+        
+        // Game state
+        let currentRound = 0;
+        let totalRounds = 10;
+        let targetBeats = 8;
+        let tempo = 80;
+        let score = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let currentStreak = 0;
+        let bestStreak = 0;
+        let timeLimit = 20;
+        let timerInterval = null;
+        let timeRemaining = 0;
+        let currentPattern = null;
+        let answered = false;
+        let isPlaying = false;
+        let hasPlayedOnce = false;
+        
+        // Generate a single measure of exactly 4 beats
+        function generateMeasure() {
+            const measure = [];
+            let remaining = 4;
+            
+            while (remaining > 0) {
+                let candidates = [];
+                
+                // Check what units can fit
+                if (remaining >= 2 && Math.random() < 0.2) {
+                    // Sometimes use 2-beat notes
+                    candidates = twoBeatUnits;
+                } else if (remaining >= 1.5 && remaining < 2 && Math.random() < 0.3) {
+                    // Use dotted quarter + eighth only if exactly 1.5 beats remain or we have room
+                    measure.push('dottedQuarter');
+                    measure.push('singleEighth');
+                    remaining -= 1.5;
+                    continue;
+                } else if (remaining === 1.5) {
+                    // Exactly 1.5 beats left - must use dotted quarter + eighth
+                    measure.push('dottedQuarter');
+                    measure.push('singleEighth');
+                    remaining = 0;
+                    continue;
+                } else if (remaining >= 1) {
+                    candidates = wholeBeatUnits;
+                } else if (remaining === 0.5) {
+                    candidates = halfBeatUnits;
+                }
+                
+                if (candidates.length > 0) {
+                    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+                    const unit = rhythmUnits.find(u => u.id === chosen);
+                    measure.push(chosen);
+                    remaining -= unit.beats;
+                } else {
+                    // Safety: fill remaining with quarter notes/rests
+                    while (remaining >= 1) {
+                        measure.push('quarter');
+                        remaining -= 1;
+                    }
+                    break;
+                }
+            }
+            
+            return measure;
+        }
+        
+        // Generate a rhythm pattern with exact beat count (must be multiple of 4)
+        function generatePattern(beats) {
+            const pattern = [];
+            const numMeasures = beats / 4;
+            
+            for (let i = 0; i < numMeasures; i++) {
+                const measure = generateMeasure();
+                pattern.push(...measure);
+            }
+            
+            return pattern;
+        }
+        
+        // Create similar patterns (decoys)
+        function createSimilarPattern(original) {
+            const pattern = [...original];
+            const swapIndex = Math.floor(Math.random() * pattern.length);
+            const originalUnit = rhythmUnits.find(u => u.id === pattern[swapIndex]);
+            
+            let sameBeats = rhythmUnits.filter(u => 
+                u.beats === originalUnit.beats && u.id !== originalUnit.id
+            );
+            
+            if (sameBeats.length === 0 && originalUnit.beats === 1) {
+                sameBeats = rhythmUnits.filter(u => u.beats === 1 && u.id !== originalUnit.id);
+            }
+            
+            if (sameBeats.length > 0) {
+                const newUnit = sameBeats[Math.floor(Math.random() * sameBeats.length)];
+                pattern[swapIndex] = newUnit.id;
+            } else if (pattern.length >= 2) {
+                const otherIndex = (swapIndex + 1) % pattern.length;
+                [pattern[swapIndex], pattern[otherIndex]] = [pattern[otherIndex], pattern[swapIndex]];
+            }
+            
+            return pattern;
+        }
+        
+        // Generate multiple unique decoy patterns
+        function generateDecoys(original, count) {
+            const decoys = [];
+            const seen = new Set();
+            seen.add(original.join(','));
+            
+            let attempts = 0;
+            while (decoys.length < count && attempts < 50) {
+                let decoy;
+                
+                if (attempts % 3 === 0) {
+                    decoy = createSimilarPattern(original);
+                } else if (attempts % 3 === 1) {
+                    decoy = createSimilarPattern(original);
+                    decoy = createSimilarPattern(decoy);
+                } else {
+                    decoy = [...original];
+                    for (let i = decoy.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [decoy[i], decoy[j]] = [decoy[j], decoy[i]];
+                    }
+                }
+                
+                const key = decoy.join(',');
+                if (!seen.has(key) && getTotalBeats(decoy) === getTotalBeats(original)) {
+                    seen.add(key);
+                    decoys.push(decoy);
+                }
+                attempts++;
+            }
+            
+            while (decoys.length < count) {
+                const newPattern = generatePattern(targetBeats);
+                const key = newPattern.join(',');
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    decoys.push(newPattern);
+                }
+            }
+            
+            return decoys;
+        }
+        
+        // Get total beats of a pattern
+        function getTotalBeats(pattern) {
+            return pattern.reduce((sum, id) => {
+                const unit = rhythmUnits.find(u => u.id === id);
+                return sum + (unit ? unit.beats : 0);
+            }, 0);
+        }
+        
+        // Render a pattern to HTML with measure lines and time signature
+        function renderPattern(pattern, showMeasureLines = true) {
+            let html = '';
+            
+            // Add time signature at the beginning
+            html += `<div class="time-signature"><span>4</span><span>4</span></div>`;
+            
+            let beatCount = 0;
+            
+            pattern.forEach((id, index) => {
+                const unit = rhythmUnits.find(u => u.id === id);
+                if (!unit) return;
+                
+                html += unit.render();
+                beatCount += unit.beats;
+                
+                // Add measure line after every 4 beats (but not at the very end)
+                if (showMeasureLines && Math.abs(beatCount % 4) < 0.01 && index < pattern.length - 1) {
+                    html += `<div class="measure-line"></div>`;
+                }
+            });
+            
+            return html;
+        }
+        
+        // Play the rhythm audio
+        function playRhythm() {
+            if (isPlaying) return;
+            
+            initAudio();
+            isPlaying = true;
+            hasPlayedOnce = true;
+            
+            const playBtn = document.getElementById('playBtn');
+            playBtn.classList.add('playing');
+            playBtn.innerHTML = '🔊 Playing...';
+            playBtn.disabled = true;
+            
+            // Enable answer buttons after first play
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.disabled = false;
+            });
+            
+            const beatDuration = 60 / tempo; // seconds per beat
+            const startTime = audioContext.currentTime + 0.1;
+            
+            // Build the timing array from the pattern
+            let currentBeat = 0;
+            const allSounds = [];
+            
+            currentPattern.forEach(id => {
+                const unit = rhythmUnits.find(u => u.id === id);
+                if (!unit) return;
+                
+                if (unit.sounds && unit.sounds.length > 0) {
+                    unit.sounds.forEach(offset => {
+                        allSounds.push({
+                            beat: currentBeat + offset,
+                            isRest: false
+                        });
+                    });
+                }
+                
+                currentBeat += unit.beats;
+            });
+            
+            // Schedule all sounds
+            allSounds.forEach(sound => {
+                const time = startTime + (sound.beat * beatDuration);
+                playTap(time);
+            });
+            
+            // Update beat indicator
+            const totalBeats = getTotalBeats(currentPattern);
+            let beatIndex = 0;
+            
+            const updateBeatIndicator = () => {
+                if (beatIndex >= totalBeats) {
+                    // Done playing
+                    isPlaying = false;
+                    playBtn.classList.remove('playing');
+                    playBtn.innerHTML = '▶️ Play Again';
+                    playBtn.disabled = false;
+                    
+                    // Clear all beat indicators
+                    document.querySelectorAll('.beat-dot').forEach(dot => {
+                        dot.classList.remove('active');
+                    });
+                    return;
+                }
+                
+                // Highlight current beat
+                document.querySelectorAll('.beat-dot').forEach((dot, i) => {
+                    dot.classList.toggle('active', i === beatIndex);
+                });
+                
+                beatIndex++;
+                setTimeout(updateBeatIndicator, beatDuration * 1000);
+            };
+            
+            setTimeout(updateBeatIndicator, 100);
+        }
+        
+        // Shuffle array
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+        
+        // Start the game
+        function startGame() {
+            initAudio();
+            
+            totalRounds = parseInt(document.getElementById('roundCount').value) || 10;
+            targetBeats = parseInt(document.getElementById('beatCount').value) || 8;
+            tempo = parseInt(document.getElementById('tempoBPM').value) || 80;
+            timeLimit = parseInt(document.getElementById('timeLimit').value);
+            
+            currentRound = 0;
+            score = 0;
+            correctAnswers = 0;
+            incorrectAnswers = 0;
+            currentStreak = 0;
+            bestStreak = 0;
+            
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('resultsScreen').style.display = 'none';
+            
+            document.getElementById('totalRounds').textContent = totalRounds;
+            document.getElementById('score').textContent = '0';
+            document.getElementById('tempoDisplay').textContent = `♩ = ${tempo} BPM`;
+            
+            if (timeLimit === 0) {
+                document.getElementById('timerBar').style.display = 'none';
+            } else {
+                document.getElementById('timerBar').style.display = 'block';
+            }
+            
+            // Create beat indicator dots
+            const beatIndicator = document.getElementById('beatIndicator');
+            beatIndicator.innerHTML = '';
+            for (let i = 0; i < targetBeats; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'beat-dot';
+                beatIndicator.appendChild(dot);
+            }
+            
+            nextRound();
+        }
+        
+        // Next round
+        function nextRound() {
+            currentRound++;
+            answered = false;
+            isPlaying = false;
+            hasPlayedOnce = false;
+            
+            if (currentRound > totalRounds) {
+                showResults();
+                return;
+            }
+            
+            document.getElementById('currentRound').textContent = currentRound;
+            
+            // Reset play button
+            const playBtn = document.getElementById('playBtn');
+            playBtn.classList.remove('playing');
+            playBtn.innerHTML = '▶️ Play Rhythm';
+            playBtn.disabled = false;
+            
+            // Reset beat indicators
+            document.querySelectorAll('.beat-dot').forEach(dot => {
+                dot.classList.remove('active');
+            });
+            
+            // Generate correct pattern
+            currentPattern = generatePattern(targetBeats);
+            
+            // Generate decoy patterns
+            const decoys = generateDecoys(currentPattern, 3);
+            
+            // Combine and shuffle
+            const allOptions = shuffleArray([
+                { pattern: currentPattern, isCorrect: true },
+                ...decoys.map(d => ({ pattern: d, isCorrect: false }))
+            ]);
+            
+            // Render answer options
+            const container = document.getElementById('answersContainer');
+            container.innerHTML = '';
+            
+            const labels = ['A', 'B', 'C', 'D'];
+            allOptions.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.disabled = true; // Disabled until they play the rhythm
+                btn.innerHTML = `
+                    <span class="answer-label">${labels[index]}</span>
+                    <div class="answer-rhythm">${renderPattern(option.pattern)}</div>
+                `;
+                btn.onclick = () => checkAnswer(option.isCorrect, btn);
+                btn.dataset.correct = option.isCorrect;
+                container.appendChild(btn);
+            });
+            
+            // Reset timer
+            if (timeLimit > 0) {
+                document.getElementById('timerFill').style.width = '100%';
+            }
+        }
+        
+        // Start timer (called after first play)
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            if (timeLimit === 0) return;
+            
+            timeRemaining = timeLimit;
+            const timerFill = document.getElementById('timerFill');
+            timerFill.style.width = '100%';
+            
+            timerInterval = setInterval(() => {
+                timeRemaining -= 0.1;
+                const percentage = (timeRemaining / timeLimit) * 100;
+                timerFill.style.width = percentage + '%';
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    if (!answered) {
+                        timeUp();
+                    }
+                }
+            }, 100);
+        }
+        
+        // Time's up
+        function timeUp() {
+            answered = true;
+            incorrectAnswers++;
+            currentStreak = 0;
+            updateStreak();
+            
+            showFeedback(false, "Time's Up!");
+            revealCorrectAnswer();
+            
+            setTimeout(nextRound, 2500);
+        }
+        
+        // Check answer
+        function checkAnswer(isCorrect, buttonElement) {
+            if (answered || !hasPlayedOnce) return;
+            answered = true;
+            
+            // Start timer on first answer if not already started
+            if (timerInterval) clearInterval(timerInterval);
+            
+            // Disable all buttons
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.style.pointerEvents = 'none';
+            });
+            
+            // Disable play button
+            document.getElementById('playBtn').disabled = true;
+            
+            if (isCorrect) {
+                buttonElement.classList.add('correct');
+                correctAnswers++;
+                currentStreak++;
+                if (currentStreak > bestStreak) bestStreak = currentStreak;
+                
+                let points = 100;
+                if (timeLimit > 0 && timeRemaining > 0) {
+                    points += Math.floor((timeRemaining / timeLimit) * 50);
+                }
+                points += currentStreak * 10;
+                score += points;
+                
+                document.getElementById('score').textContent = score;
+                showFeedback(true, '+' + points);
+            } else {
+                buttonElement.classList.add('incorrect');
+                incorrectAnswers++;
+                currentStreak = 0;
+                showFeedback(false, 'Not quite!');
+                revealCorrectAnswer();
+            }
+            
+            updateStreak();
+            
+            setTimeout(nextRound, isCorrect ? 1500 : 2500);
+        }
+        
+        // Reveal correct answer
+        function revealCorrectAnswer() {
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                if (btn.dataset.correct === 'true') {
+                    btn.classList.add('reveal');
+                }
+            });
+        }
+        
+        // Show feedback
+        function showFeedback(isCorrect, text) {
+            const overlay = document.getElementById('feedbackOverlay');
+            overlay.textContent = text;
+            overlay.className = 'feedback-overlay ' + (isCorrect ? 'correct' : 'incorrect');
+            overlay.classList.add('show');
+            
+            setTimeout(() => {
+                overlay.classList.remove('show');
+            }, 800);
+        }
+        
+        // Update streak display
+        function updateStreak() {
+            const streakDisplay = document.getElementById('streakDisplay');
+            document.getElementById('streakCount').textContent = currentStreak;
+            
+            if (currentStreak >= 3) {
+                streakDisplay.classList.add('show');
+            } else {
+                streakDisplay.classList.remove('show');
+            }
+        }
+        
+        // Show results
+        function showResults() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'flex';
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('incorrectCount').textContent = incorrectAnswers;
+            document.getElementById('bestStreak').textContent = bestStreak;
+            
+            document.getElementById('streakDisplay').classList.remove('show');
+        }
+        
+        // Reset game
+        function resetGame() {
+            document.getElementById('resultsScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'flex';
+        }
+        
+        // Toggle reference modal
+        function toggleReference() {
+            const modal = document.getElementById('referenceModal');
+            modal.classList.toggle('show');
+        }
+        
+        // Build reference guide
+        function buildReferenceGuide() {
+            const grid = document.getElementById('referenceGrid');
+            grid.innerHTML = '';
+            
+            const displayUnits = rhythmUnits.filter(u => 
+                !['singleEighth', 'twoSixteenthsEighth'].includes(u.id)
+            );
+            
+            displayUnits.forEach(unit => {
+                const item = document.createElement('div');
+                item.className = 'reference-item';
+                item.innerHTML = `
+                    <div style="min-width: 80px;">${unit.render()}</div>
+                    <div>
+                        <span>${unit.name}</span><br>
+                        <small style="color: #666;">${unit.beats} beat${unit.beats !== 1 ? 's' : ''}</small>
+                    </div>
+                `;
+                grid.appendChild(item);
+            });
+        }
+        
+        // Close modal on outside click
+        document.getElementById('referenceModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                toggleReference();
+            }
+        });
+        
+        // Initialize
+        buildReferenceGuide();
+    </script>
+</body>
+</html>
